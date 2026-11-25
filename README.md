@@ -1,16 +1,123 @@
-# React + Vite
+# Tel-U Knowledge
+Aplikasi web berbagi ilmu dan catatan kuliah antar mahasiswa. Pengguna dapat membuat postingan singkat berisi judul, isi, dan kategori, mencari postingan berdasarkan judul atau kategori, dan melakukan repost.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Teknologi
+- Frontend: React, Vite
+- Backend: NestJS (REST API)
+- Database: PostgreSQL
+- ORM: Prisma
 
-Currently, two official plugins are available:
+## Struktur Proyek
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```
+.
+├── backend/        REST API NestJS + Prisma
+│   ├── prisma/     schema.prisma dan migrasi
+│   └── src/
+├── src/            Frontend React
+├── screenshots/
+└── README.md
+```
 
-## React Compiler
+## Cara Menjalankan
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Prasyarat
 
-## Expanding the ESLint configuration
+- Node.js
+- PostgreSQL yang sudah berjalan, dengan database `webpro_db`
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Backend
+
+```bash
+cd backend
+npm install
+```
+
+Salin `.env.example` menjadi `.env`, lalu isi password PostgreSQL:
+
+```
+DATABASE_URL="postgresql://postgres:PASSWORD@localhost:5432/webpro_db?schema=public"
+```
+
+Jalankan migrasi dan server:
+
+```bash
+npx prisma migrate dev
+npm run start:dev
+```
+
+Server berjalan di `http://localhost:3000`.
+
+### Frontend
+
+Dari folder utama repo:
+
+```bash
+npm install
+npm run dev
+```
+
+Buka alamat yang tampil di terminal (biasanya `http://localhost:5173`).
+
+## Model Data
+
+```prisma
+model Post {
+  id        Int      @id @default(autoincrement())
+  judul     String
+  isi       String
+  kategori  String
+  penulis   String   @default("Saya")
+  reposted  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+```
+
+## Endpoint API
+
+| Method | Endpoint | Keterangan |
+|---|---|---|
+| GET | /posts | Ambil semua postingan |
+| GET | /posts?q=kata | Filter berdasarkan judul atau kategori |
+| GET | /posts/:id | Ambil satu postingan |
+| POST | /posts | Tambah postingan |
+| PATCH | /posts/:id | Ubah postingan |
+| PATCH | /posts/:id/repost | Ubah status repost |
+| DELETE | /posts/:id | Hapus postingan |
+| GET | /posts/stats | Total postingan dan jumlah per kategori |
+
+## Screenshot
+
+### 1. Migrasi Prisma
+
+![Migrasi](screenshots/01-migrasi.png)
+
+### 2. Tes Create
+
+![Create](screenshots/02-create.png)
+
+### 3. Read
+
+![Read](screenshots/03-read.png)
+
+### 4. Update
+
+![Update](screenshots/04-update.png)
+
+### 5. Delete
+
+![Delete](screenshots/05-delete.png)
+
+### 6. Endpoint lanjutan (filter dan statistik)
+
+![Filter](screenshots/06-filter.png)
+![Statistik](screenshots/07-statistik.png)
+
+### 7. Tampilan desktop
+
+![Desktop](screenshots/08-desktop.png)
+
+### 8. Tampilan mobile
+
+![Mobile](screenshots/09-mobile.png)

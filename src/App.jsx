@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Header from './components/Header'
 import HalamanHome from './pages/HalamanHome'
 import HalamanProfil from './pages/HalamanProfil'
+import { createPost, getPosts, toggleRepost as apiToggleRepost } from './api'
 
 const profil = {
   nama: 'Sofia Mehira Simanihuruk',
@@ -12,64 +13,37 @@ const profil = {
 
 function App() {
   const [halaman, setHalaman] = useState('home')
-  const [postingan, setPostingan] = useState([
-    {
-      id: 1,
-      judul: 'Rangkuman Normalisasi Basis Data',
-      isi: 'Catatan singkat materi normalisasi lengkap dengan contoh',
-      penulis: 'Dimas',
-      kategori: 'Basis Data',
-      waktu: '2 jam lalu',
-      direpost: true,
-    },
-    {
-      id: 2,
-      judul: 'Tips Lulus Praktikum KPL',
-      isi: 'Pelajari dulu konsep sebelum praktikum',
-      penulis: 'Dio',
-      kategori: 'SE',
-      waktu: '5 jam lalu',
-      direpost: false,
-    },
-    {
-      id: 3,
-      judul: 'Catatan Dasar HTML, CSS, dan JavaScript',
-      isi: 'Ringkasan tag HTML yang sering dipakai, selector CSS, dll untuk pemula.',
-      penulis: 'Dea',
-      kategori: 'Pemrograman Web',
-      waktu: 'Kemarin',
-      direpost: true,
-    },
-    {
-      id: 4,
-      judul: 'Panduan Menyusun Laporan Tugas Akhir',
-      isi: 'Struktur bab 1 sampai 5, contoh penulisan latar belakang, dan daftar pustaka yang rapi.',
-      penulis: 'Dobby',
-      kategori: 'Skripsi',
-      waktu: '2 hari lalu',
-      direpost: false,
-    },
-    {
-      id: 5,
-      judul: 'Cara Cepat Memahami Algoritma Sorting',
-      isi: 'Perbandingan bubble sort, selection sort, dan merge sort',
-      penulis: 'Dora',
-      kategori: 'Algoritma',
-      waktu: '3 hari lalu',
-      direpost: false,
-    },
-  ])
+  const [postingan, setPostingan] = useState([])
 
-  function tambahPostingan(postinganBaru) {
-    setPostingan([postinganBaru, ...postingan])
+  useEffect(() => {
+    getPosts()
+      .then(setPostingan)
+      .catch((err) => console.error('Gagal memuat postingan', err))
+  }, [])
+
+  async function tambahPostingan(postinganBaru) {
+    try {
+      const tersimpan = await createPost({
+        judul: postinganBaru.judul,
+        isi: postinganBaru.isi,
+        kategori: postinganBaru.kategori,
+        penulis: postinganBaru.penulis,
+      })
+      setPostingan((lama) => [tersimpan, ...lama])
+    } catch (err) {
+      console.error('Gagal menambah postingan', err)
+    }
   }
 
-  function toggleRepost(id) {
-    setPostingan(
-      postingan.map((item) =>
-        item.id === id ? { ...item, direpost: !item.direpost } : item
+  async function toggleRepost(id) {
+    try {
+      const diperbarui = await apiToggleRepost(id)
+      setPostingan((lama) =>
+        lama.map((item) => (item.id === id ? diperbarui : item))
       )
-    )
+    } catch (err) {
+      console.error('Gagal mengubah repost', err)
+    }
   }
 
   return (
