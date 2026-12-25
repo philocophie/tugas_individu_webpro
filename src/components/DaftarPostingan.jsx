@@ -1,13 +1,20 @@
+import { useState } from 'react'
 import KartuPostingan from './KartuPostingan'
 
+const JUMLAH_AWAL = 5
+
 function DaftarPostingan({ postingan, namaSaya, fotoSaya, onRepost }) {
+  const [jumlahTampil, setJumlahTampil] = useState(JUMLAH_AWAL)
+
   if (postingan.length === 0) {
     return <p className="kosong">Belum ada data postingan</p>
   }
 
+  const tampil = postingan.slice(0, jumlahTampil)
+
   return (
     <div>
-      {postingan.map((item) => (
+      {tampil.map((item) => (
         <KartuPostingan
           key={item.id}
           judul={item.judul}
@@ -20,6 +27,16 @@ function DaftarPostingan({ postingan, namaSaya, fotoSaya, onRepost }) {
           onRepost={() => onRepost(item.id)}
         />
       ))}
+      {postingan.length > jumlahTampil && (
+        <div style={{ textAlign: 'center', margin: '16px 0' }}>
+          <button
+            type="button"
+            onClick={() => setJumlahTampil(jumlahTampil + JUMLAH_AWAL)}
+          >
+            Muat lebih banyak
+          </button>
+        </div>
+      )}
     </div>
   )
 }

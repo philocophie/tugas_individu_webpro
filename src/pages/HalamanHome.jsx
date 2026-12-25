@@ -1,14 +1,16 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import FormPostingan from '../components/FormPostingan'
 import DaftarPostingan from '../components/DaftarPostingan'
+import useDebounce from '../hooks/useDebounce'
+import { filterPostingan } from '../utils/postingan'
 
 function HalamanHome({ postingan, profil, onTambah, onRepost }) {
   const [cari, setCari] = useState('')
+  const kata = useDebounce(cari, 300)
 
-  const hasil = postingan.filter(
-    (item) =>
-      item.judul.toLowerCase().includes(cari.toLowerCase()) ||
-      item.kategori.toLowerCase().includes(cari.toLowerCase())
+  const hasil = useMemo(
+    () => filterPostingan(postingan, kata),
+    [postingan, kata]
   )
 
   return (

@@ -121,3 +121,4 @@ model Post {
 ### 8. Tampilan mobile
 
 ![Mobile](screenshots/09-mobile.png)
+
