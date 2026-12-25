@@ -8,8 +8,12 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { PostsService } from './posts.service.js';
+
+import { AuthGuard } from '../auth/auth.guard.js';
+@UseGuards(AuthGuard)
 
 @Controller('posts')
 export class PostsController {
