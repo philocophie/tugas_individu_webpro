@@ -1,4 +1,37 @@
-const BASE_URL = 'http://localhost:3000/posts'
+const API_URL = 'http://localhost:3000'
+
+export function ambilToken() {
+  return localStorage.getItem('token')
+}
+
+export function simpanToken(token) {
+  localStorage.setItem('token', token)
+}
+
+export function hapusToken() {
+  localStorage.removeItem('token')
+}
+
+async function request(path, options = {}) {
+  const token = ambilToken()
+  const res = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    const pesan = Array.isArray(data.message)
+      ? data.message.join(', ')
+      : data.message
+    const error = new Error(pesan || 'Terjadi kesalahan')
+    error.status = res.status
+    throw error
+  }
+  return data
+}
 
 function waktuRelatif(tanggal) {
   const selisih = Math.floor((Date.now() - new Date(tanggal).getTime()) / 1000)
@@ -16,22 +49,31 @@ function ubahBentuk(post) {
   }
 }
 
+export const register = (data) =>
+  request('/auth/register', { method: 'POST', body: JSON.stringify(data) })
+
+export const login = (data) =>
+  request('/auth/login', { method: 'POST', body: JSON.stringify(data) })
+
+export const getProfil = () => request('/auth/me')
+
 export async function getPosts() {
-  const res = await fetch(BASE_URL)
-  const data = await res.json()
+  const data = await request('/posts')
   return data.map(ubahBentuk)
 }
 
 export async function createPost(data) {
-  const res = await fetch(BASE_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  })
-  return ubahBentuk(await res.json())
+  return ubahBentuk(
+    await request('/posts', { method: 'POST', body: JSON.stringify(data) })
+  )
 }
 
 export async function toggleRepost(id) {
-  const res = await fetch(`${BASE_URL}/${id}/repost`, { method: 'PATCH' })
-  return ubahBentuk(await res.json())
+  return ubahBentuk(await request(`/posts/${id}/repost`, { method: 'PATCH' }))
 }
+
+export const buatDraf = (catatan) =>
+  request('/ai/draft-post', {
+    method: 'POST',
+    body: JSON.stringify({ catatan }),
+  })
